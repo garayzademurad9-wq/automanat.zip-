@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AutoManat — подбор авто по бюджету</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--muted:#9eacc1;--text:#f4f7fb;--accent:#54e0b2;--line:#26364c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17334a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:55px}.logo{font-size:22px;font-weight:850;letter-spacing:-.7px}.logo span{color:var(--accent)}.tag{color:var(--muted);font-size:13px}
+.hero{max-width:760px;margin:0 auto 34px;text-align:center}.eyebrow{display:inline-block;color:var(--accent);border:1px solid #285d56;background:#12312f;padding:6px 12px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.5px}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.06;letter-spacing:-2px;margin:18px 0 14px}.hero p{color:var(--muted);margin:0 auto;max-width:590px}
+.search{max-width:720px;margin:28px auto 48px;background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:20px;box-shadow:0 20px 60px #0005}.search label{display:block;color:#c7d2e2;font-size:13px;font-weight:700;margin:0 0 9px}.inputrow{display:flex;gap:10px}.inputrow input{min-width:0;flex:1;background:#0b1422;border:1px solid #34445b;border-radius:12px;padding:16px;color:white;font-size:20px;outline:none}.inputrow input:focus{border-color:var(--accent)}button{border:0;border-radius:12px;background:var(--accent);color:#06251d;padding:0 22px;font-weight:850;font-size:15px;cursor:pointer}button:hover{filter:brightness(1.06)}.hint{font-size:12px;color:var(--muted);margin:10px 2px 0}
+.results-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:17px}.results-head h2{font-size:23px;margin:0}.count{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.car{background:linear-gradient(145deg,#17263a,#111b2b);border:1px solid var(--line);border-radius:17px;padding:18px;display:flex;flex-direction:column;min-height:235px}.car-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.emoji{font-size:34px}.badge{font-size:11px;color:var(--accent);background:#15352f;border:1px solid #285d56;padding:5px 8px;border-radius:20px}.car h3{font-size:19px;margin:15px 0 3px}.meta{color:var(--muted);font-size:13px}.price{font-size:23px;font-weight:850;margin-top:16px}.price small{font-size:12px;color:var(--muted);font-weight:500}.why{color:#c4d0df;font-size:13px;margin:8px 0 0}.empty{display:none;text-align:center;padding:35px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.foot{color:#7f8da2;text-align:center;font-size:12px;margin:30px auto 0;max-width:750px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.wrap{padding:20px 14px 40px}.top{margin-bottom:38px}.tag{display:none}.inputrow{flex-direction:column}.inputrow button{padding:15px}.grid{grid-template-columns:1fr}.results-head{align-items:start;flex-direction:column}.hero h1{letter-spacing:-1.3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="logo">AUTO<span>MANAT</span></div><div class="tag">Умный подбор автомобилей по бюджету · AZN ₼</div></header>
+  <section class="hero">
+    <span class="eyebrow">ТВОЙ БЮДЖЕТ — НАШ ОРИЕНТИР</span>
+    <h1>Найди свою<br>идеальную машину</h1>
+    <p>Введи сумму в манатах — и посмотри подборку популярных автомобилей, которые могут подойти под твой бюджет.</p>
+  </section>
+  <section class="search">
+    <label for="budget">Сколько манатов готов потратить?</label>
+    <div class="inputrow"><input id="budget" type="number" min="1000" step="500" placeholder="Например, 25000" inputmode="numeric"><button id="find">Подобрать авто</button></div>
+    <div class="hint">Укажи бюджет в AZN (₼). Можно нажать Enter.</div>
+  </section>
+  <section>
+    <div class="results-head"><h2 id="heading">Популярные варианты</h2><span class="count" id="count">Подборка для разных бюджетов</span></div>
+    <div class="grid" id="cars"></div>
+    <div class="empty" id="empty">По этому бюджету пока нет вариантов в нашей подборке. Попробуй немного увеличить сумму.</div>
+  </section>
+  <p class="foot">Важно: цены ориентировочные и служат для демонстрации. Реальная стоимость зависит от года, пробега, состояния, комплектации и документов. Перед покупкой проверь автомобиль и актуальные объявления. Сайт пока не подключён к базе объявлений.</p>
+</div>
+<script>
+const cars = [
+ {name:"Hyundai Accent",year:"2012–2017",price:14500,emoji:"🚗",type:"Экономичный седан",why:"Недорогой в обслуживании и удобный для города."},
+ {name:"Kia Rio",year:"2012–2017",price:15500,emoji:"🚙",type:"Компактный седан",why:"Практичный вариант на каждый день."},
+ {name:"Toyota Prius",year:"2010–2015",price:16500,emoji:"🚘",type:"Гибрид",why:"Экономичный расход топлива; проверь состояние батареи."},
+ {name:"Nissan Sunny",year:"2014–2019",price:17000,emoji:"🚗",type:"Семейный седан",why:"Просторный салон и спокойный характер."},
+ {name:"Chevrolet Cruze",year:"2013–2017",price:17500,emoji:"🚘",type:"Седан",why:"Комфортный вариант, важно проверить коробку и двигатель."},
+ {name:"Hyundai Elantra",year:"2013–2017",price:20500,emoji:"🚙",type:"Седан",why:"Хороший баланс комфорта и практичности."},
+ {name:"Kia Cerato",year:"2014–2018",price:21500,emoji:"🚗",type:"Седан",why:"Удобный салон и подходящий размер для города."},
+ {name:"Toyota Corolla",year:"2010–2015",price:22500,emoji:"🚘",type:"Надёжный седан",why:"Популярная модель с хорошей практичностью."},
+ {name:"Ford Fusion",year:"2013–2016",price:24500,emoji:"🚙",type:"Средний седан",why:"Просторный и комфортный; диагностика перед покупкой обязательна."},
+ {name:"Toyota Camry",year:"2007–2011",price:25500,emoji:"🚘",type:"Бизнес-седан",why:"Комфортная поездка и просторный салон."},
+ {name:"Honda Civic",year:"2016–2018",price:28500,emoji:"🚗",type:"Компактный седан",why:"Хорошая управляемость и удобство в городе."},
+ {name:"Hyundai Tucson",year:"2011–2015",price:29500,emoji:"🚙",type:"Кроссовер",why:"Практичный кузов и удобная посадка."},
+ {name:"Kia Sportage",year:"2012–2015",price:31500,emoji:"🚙",type:"Кроссовер",why:"Универсальный вариант для города и поездок."},
+ {name:"Toyota Prius",year:"2016–2018",price:33000,emoji:"🚘",type:"Гибрид",why:"Экономичный гибрид более свежего поколения."},
+ {name:"Toyota Camry",year:"2012–2015",price:36500,emoji:"🚘",type:"Бизнес-седан",why:"Просторная машина для семьи и дальних поездок."},
+ {name:"Hyundai Sonata",year:"2016–2018",price:38500,emoji:"🚗",type:"Седан",why:"Комфортный салон и современный дизайн."},
+ {name:"Mercedes-Benz E-Class",year:"2010–2013",price:42000,emoji:"🚙",type:"Премиум-седан",why:"Комфортный автомобиль; обслуживание может быть дорогим."},
+ {name:"Toyota RAV4",year:"2013–2015",price:46500,emoji:"🚙",type:"Кроссовер",why:"Универсальный семейный кроссовер."},
+ {name:"BMW 5 Series",year:"2012–2014",price:49000,emoji:"🚘",type:"Премиум-седан",why:"Динамика и комфорт, но заложи бюджет на обслуживание."},
+ {name:"Lexus RX",year:"2010–2012",price:52000,emoji:"🚙",type:"Премиум-кроссовер",why:"Комфортный кроссовер с дорогим обслуживанием."}
+];
+const fmt = n => new Intl.NumberFormat("ru-RU").format(n) + " ₼";
+const root=document.getElementById("cars"), budget=document.getElementById("budget");
+function render(list, amount){
+ root.innerHTML="";
+ list.forEach((c,i)=>{
+  const el=document.createElement("article");el.className="car";
+  el.innerHTML=`<div class="car-top"><span class="emoji">${c.emoji}</span><span class="badge">${i===0&&amount?"Ближе всего к бюджету":"Вариант"}</span></div><h3>${c.name}</h3><div class="meta">${c.year} · ${c.type}</div><div class="price">${fmt(c.price)} <small>примерно</small></div><p class="why">${c.why}</p>`;
+  root.appendChild(el);
+ });
+}
+function find(){
+ const amount=Number(budget.value);
+ if(!amount||amount<1000){budget.focus();return}
+ const list=cars.filter(c=>c.price<=amount).sort((a,b)=>b.price-a.price).slice(0,9);
+ document.getElementById("heading").textContent="Автомобили в пределах бюджета";
+ document.getElementById("count").textContent=`Бюджет: ${fmt(amount)} · найдено: ${list.length}`;
+ document.getElementById("empty").style.display=list.length?"none":"block";
+ root.style.display=list.length?"grid":"none";
+ render(list,amount);
+}
+document.getElementById("find").addEventListener("click",find);
+budget.addEventListener("keydown",e=>{if(e.key==="Enter")find()});
+render(cars.slice(0,6),0);
+</script>
+</body>
+</html>
